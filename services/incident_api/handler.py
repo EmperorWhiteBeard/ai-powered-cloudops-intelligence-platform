@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 
 def _response(status, body):
@@ -24,7 +24,7 @@ def handler(event, context):
             {
                 "status": "ok",
                 "service": "acip-incident-api",
-                "time": datetime.now(timezone.utc).isoformat(),
+                "time": datetime.now(UTC).isoformat(),
                 "caller": claims.get("sub", "unknown"),
             },
         )
