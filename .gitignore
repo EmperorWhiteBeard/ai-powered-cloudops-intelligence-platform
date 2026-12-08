@@ -1,0 +1,21 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!example.tfvars
+crash.log
+
+# Python / Node
+.venv/
+__pycache__/
+node_modules/
+
+# Secrets and local config
+.env
+.env.*
+.aws/
+*.pem
+
+# Raw incident evidence and unsanitized screenshots
+evidence-raw/
