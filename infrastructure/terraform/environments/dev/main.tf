@@ -35,3 +35,30 @@ output "frontend_bucket" {
 output "frontend_distribution_id" {
   value = module.frontend.distribution_id
 }
+
+module "identity" {
+  source      = "../../modules/identity"
+  name_prefix = "acip"
+}
+
+module "api" {
+  source              = "../../modules/api"
+  name_prefix         = "acip"
+  source_dir          = "${path.root}/../../../../services/incident_api"
+  build_dir           = "${path.root}/.build"
+  issuer              = module.identity.issuer
+  user_pool_client_id = module.identity.user_pool_client_id
+  allowed_origin      = "https://${module.frontend.distribution_domain}"
+}
+
+output "api_endpoint" {
+  value = module.api.api_endpoint
+}
+
+output "user_pool_id" {
+  value = module.identity.user_pool_id
+}
+
+output "user_pool_client_id" {
+  value = module.identity.user_pool_client_id
+}
