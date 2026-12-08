@@ -4,7 +4,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "services" / "incident_api"))
 
-from handler import handler  # noqa: E402
+from handler import handler
 
 
 def test_health_returns_ok_with_caller():
