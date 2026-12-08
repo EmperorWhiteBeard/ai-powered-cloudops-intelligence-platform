@@ -19,3 +19,5 @@ node_modules/
 
 # Raw incident evidence and unsanitized screenshots
 evidence-raw/
+.build/
+*.tfplan
