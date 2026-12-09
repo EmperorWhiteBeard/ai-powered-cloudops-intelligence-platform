@@ -1,5 +1,7 @@
 # AI-Powered CloudOps Intelligence Platform (ACIP)
 
+![ci](https://github.com/EmperorWhiteBeard/ai-powered-cloudops-intelligence-platform/actions/workflows/ci.yml/badge.svg)
+
 A serverless AWS incident-response platform: it detects operational signals,
 collects bounded evidence, asks Claude (via Amazon Bedrock) for an
 evidence-grounded diagnosis, validates proposed actions through deterministic
@@ -16,6 +18,15 @@ collection -> Claude (Bedrock) -> schema validation -> deterministic policy ->
 human approval -> narrow remediation -> audit.
 
 Built with Terraform and GitHub Actions (OIDC, no static AWS keys).
+
+## Continuous integration
+
+Every push and pull request runs:
+
+- Ruff lint and pytest unit tests
+- Terraform `fmt -check` and `validate` (no backend, no AWS credentials)
+- Trivy misconfiguration scan of the Terraform code (accepted findings are
+  documented in `docs/adr/008-security-scanning-with-trivy.md`)
 
 ## Roadmap
 
