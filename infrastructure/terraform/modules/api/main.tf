@@ -129,3 +129,17 @@ resource "aws_cloudwatch_log_group" "api_access" {
   name              = "/aws/apigateway/${var.name_prefix}-api-access"
   retention_in_days = 7
 }
+
+data "aws_iam_policy_document" "xray" {
+  statement {
+    sid       = "WriteTraces"
+    actions   = ["xray:PutTraceSegments", "xray:PutTelemetryRecords"]
+    resources = ["*"]
+  }
+}
+
+resource "aws_iam_role_policy" "xray" {
+  name   = "write-xray-traces"
+  role   = aws_iam_role.incident_api.id
+  policy = data.aws_iam_policy_document.xray.json
+}
