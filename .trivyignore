@@ -1,0 +1,11 @@
+# Accepted findings. Rationale is in docs/adr/008-security-scanning-with-trivy.md
+# SSE-S3 instead of customer managed KMS key (cost, TDD 3.4)
+AWS-0132
+# No WAF on CloudFront (fixed monthly cost, private demo)
+AWS-0011
+# No CloudFront access logging (needs extra log bucket)
+AWS-0010
+# No S3 server access logging (needs extra log bucket)
+AWS-0089
+# Default CloudWatch Logs encryption is sufficient for now
+AWS-0017
