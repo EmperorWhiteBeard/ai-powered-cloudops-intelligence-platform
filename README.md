@@ -25,6 +25,12 @@ Built with Terraform and GitHub Actions (OIDC, no static AWS keys).
 - [ ] Week 4: dashboard, security review, demos, cost report
 - [ ] Week 5 (optional): MCP extension
 
+## Status
+
+Work in progress (Week 1). The dev environment is deliberately torn down between
+sessions to avoid cost. Rebuild it with `terraform apply` in
+`infrastructure/terraform/environments/dev`.
+
 ## License
 
 MIT
