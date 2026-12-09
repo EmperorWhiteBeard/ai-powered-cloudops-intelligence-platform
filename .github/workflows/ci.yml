@@ -46,3 +46,19 @@ jobs:
         run: terraform -chdir=infrastructure/terraform/environments/dev init -backend=false
       - name: Validate
         run: terraform -chdir=infrastructure/terraform/environments/dev validate
+
+  trivy:
+    name: Trivy config scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TRIVY_VERSION: "0.77.0"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Trivy (pinned)
+        run: |
+          wget -q "https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}/trivy_${TRIVY_VERSION}_Linux-64bit.deb"
+          sudo dpkg -i "trivy_${TRIVY_VERSION}_Linux-64bit.deb"
+          trivy --version
+      - name: Scan Terraform
+        run: trivy config --exit-code 1 infrastructure/terraform
