@@ -30,3 +30,19 @@ jobs:
         run: ruff check .
       - name: Pytest
         run: pytest -q tests/unit
+
+  terraform:
+    name: Terraform fmt and validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.17.2"
+      - name: Format check
+        run: terraform fmt -check -recursive infrastructure/terraform
+      - name: Init (no backend)
+        run: terraform -chdir=infrastructure/terraform/environments/dev init -backend=false
+      - name: Validate
+        run: terraform -chdir=infrastructure/terraform/environments/dev validate
