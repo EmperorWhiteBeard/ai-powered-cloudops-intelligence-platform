@@ -20,7 +20,7 @@ report() {
     echo "$out" | sed 's/^/  /'
     return 0
   fi
-  if [[ -z "$out" ]]; then
+  if [[ -z "$out" || "$out" == "None" ]]; then
     echo "  none"
   else
     echo "$out" | sed 's/^/  /'
@@ -58,11 +58,39 @@ compute_network_checks() {
   done
 }
 
+data_platform_checks() {
+  local r
+  for r in $REGIONS; do
+    section "Data and platform ($r)"
+    echo "RDS instances:"
+    report aws rds describe-db-instances --region "$r" \
+      --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceClass,DBInstanceStatus]' --output text
+    echo "EKS clusters:"
+    report aws eks list-clusters --region "$r" \
+      --query 'clusters[]' --output text
+    echo "Log groups (name, retention days, stored bytes; retention None = never expires):"
+    report aws logs describe-log-groups --region "$r" \
+      --query 'logGroups[].[logGroupName,retentionInDays,storedBytes]' --output text
+    echo "CloudWatch metric alarms (name, state):"
+    report aws cloudwatch describe-alarms --region "$r" \
+      --query 'MetricAlarms[].[AlarmName,StateValue]' --output text
+  done
+}
+
+global_checks() {
+  section "Global"
+  echo "CloudFront distributions (id, status, enabled):"
+  report aws cloudfront list-distributions --region us-east-1 \
+    --query 'DistributionList.Items[].[Id,Status,Enabled]' --output text
+}
+
 main() {
   check_account
   section "Regions to inspect"
   echo "$REGIONS"
   compute_network_checks
+  data_platform_checks
+  global_checks
 }
 
 main "$@"
