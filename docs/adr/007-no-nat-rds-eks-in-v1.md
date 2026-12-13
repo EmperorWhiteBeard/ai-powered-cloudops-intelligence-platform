@@ -6,6 +6,8 @@ always-on EC2 fleet or a continuously running container service. EC2 is used
 only as a temporary, disposable instance for the CPU demonstration and is
 destroyed after the test. scripts/cost_inventory.sh checks for these resources
 and lists any that exist; it is read-only and does not fail on findings.
+AWS WAF is also excluded: it carries a fixed monthly cost that is not justified
+for a private demo.
 
 ## Rationale
 These services carry fixed hourly or monthly costs that accrue while idle, which
