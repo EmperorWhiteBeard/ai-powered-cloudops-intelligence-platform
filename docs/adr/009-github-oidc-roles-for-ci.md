@@ -48,3 +48,33 @@ Findings that shape the design (checked 2026-12-12):
 - Print the real `sub` claim from a throwaway PR workflow and use it in the trust policy.
 - Choose the read policy for the plan role and review what it exposes.
 - Confirm that workflows triggered from forks cannot obtain tokens (unverified).
+
+## Amendment 2026-12-15: verified subject claim
+The first open item is resolved. The `sub` claim was printed from a real token on 2026-12-14
+(throwaway probe workflow on a same-repo pull request, audience `acip-sub-probe`):
+
+- `sub` = `repo:EmperorWhiteBeard@230246160/ai-powered-cloudops-intelligence-platform@1488658450:pull_request`
+- `repository_id` 1488658450, `repository_owner_id` 230246160, `event_name` pull_request,
+  `repository_visibility` public.
+- The branch is not part of `sub`. `head_ref` and `ref` are separate claims.
+
+Decisions that follow:
+- The plan role trust policy uses `StringEquals` on the exact `sub` string above (not `StringLike`)
+  and `StringEquals` on `aud` = `sts.amazonaws.com`.
+- Per GitHub documentation, `sub` contains `pull_request` only when the job does not reference an
+  environment. The plan job must therefore not declare `environment:`.
+- The workflow must set `permissions: id-token: write` and request audience `sts.amazonaws.com`
+  explicitly, because the default audience is the owner URL.
+- A pull request workflow runs the file from the PR branch, so anyone who can open a same-repo PR can
+  run code under the plan role. This is acceptable for a solo repository only while the plan role stays
+  read-only plus Put/Delete on the `.tflock` object.
+- The TDD 5.6 shape `repo:<ORG>/<REPO>:environment:dev` does not match the plan job. It is relevant
+  only to the later apply role, whose environment `sub` must be taken from a real token.
+
+Still unverified:
+- That `sub` is unchanged when the audience is `sts.amazonaws.com` (seen with one custom audience only).
+  The first real plan-workflow run will confirm it.
+- Whether fork pull requests can obtain OIDC tokens.
+- Whether the AWS-managed read-only policy exposes S3 object contents.
+- Which state-bucket permissions `terraform plan` needs with `use_lockfile`: Get/Put/Delete on the
+  `.tflock` object is expected; whether Put on the state key is needed is untested.
